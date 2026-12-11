@@ -5,42 +5,45 @@
 <title>Saved Music</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b241c">
 <style>
-:root{--bg:#0e1621;--bar:#17212b;--bub:#2b5278;--acc:#6ab3f3;--btn:#5288c1;--mute:#7d8e98;--txt:#f5f5f5}
+:root{--g1:#0b241c;--g2:#123a2d;--bei:#efe5cf;--bei2:#f8f2e3;--line:#d7c9a8;--ink:#111;--mute:#5d6355}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--txt);font:15px/1.35 -apple-system,"Helvetica Neue",Arial,sans-serif}
-body{display:flex;flex-direction:column;overflow:hidden}
-#auth{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px}
-#auth h1{font-size:26px;margin:0 0 6px;text-align:center}
-#auth p{color:var(--mute);text-align:center;margin:0 0 24px}
-input[type=email],input[type=password]{width:100%;background:var(--bar);border:1px solid #243447;color:var(--txt);border-radius:10px;padding:13px;font:inherit;margin-bottom:10px}
-.b{width:100%;background:var(--btn);color:#fff;border:0;border-radius:10px;padding:13px;font:inherit;font-weight:600;margin-top:4px}
-.b.g{background:none;color:var(--acc)}
-#err{color:#ff8a8a;text-align:center;min-height:20px;margin-top:10px}
+html,body{height:100%;margin:0;color:var(--bei);font:15px/1.4 "Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(170deg,#164434 0%,#0b241c 55%,#071a14 100%)}
+h1,header b,.t b,#np,.empty{font-family:"Didot","Bodoni 72","Palatino","Palatino Linotype",Georgia,serif}
+#auth{flex:1;display:flex;flex-direction:column;justify-content:center;padding:30px}
+#auth h1{font-size:36px;font-weight:400;margin:0 0 8px;text-align:center;letter-spacing:.5px}
+#auth p{color:#b3c2ae;text-align:center;margin:0 0 28px}
+input[type=email],input[type=password]{width:100%;background:var(--bei2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:14px;font:inherit;margin-bottom:12px}
+.b{width:100%;background:var(--bei);color:var(--g1);border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;margin-top:4px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.b.g{background:none;color:var(--bei);box-shadow:none;border:1px solid rgba(239,229,207,.35);margin-top:10px}
+#err{color:#f2b8a2;text-align:center;min-height:20px;margin-top:12px}
 #app{display:none;flex:1;flex-direction:column;min-height:0}
-header{background:var(--bar);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;padding-top:20px}
-header b{font-size:17px}
-header small{display:block;color:var(--mute);font-size:12px}
-header button{background:none;border:0;color:var(--acc);font:inherit}
-#feed{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px 6px}
-.empty{color:var(--mute);text-align:center;padding:60px 24px}
-.msg{display:flex;align-items:center;gap:10px;background:var(--bub);margin:0 0 8px auto;width:max-content;max-width:92%;padding:8px 10px;border-radius:14px 14px 4px 14px}
-.msg.on .t b{color:var(--acc)}
-.ico{width:44px;height:44px;border-radius:22px;background:var(--acc);color:#0e1621;border:0;font-size:17px;flex:none}
-.t{min-width:0}
-.t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
-.t small{color:#9fb7cf;font-size:12px}
-.x{background:none;border:0;color:#9fb7cf;font-size:16px;padding:6px}
-#pl{display:none;background:var(--bar);padding:8px 14px 4px;border-top:1px solid var(--bg)}
-#np{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seek{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:12px}
-.seek input{flex:1;width:100%;margin:8px 0;-webkit-appearance:none;height:4px;background:#2b3a4a;border-radius:2px}
-.seek input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:8px;background:var(--acc)}
-.ctl{display:flex;justify-content:center;gap:34px;align-items:center}
-.ctl button{background:none;border:0;color:var(--txt);font-size:24px}
-#pp{width:46px;height:46px;border-radius:23px;background:var(--acc);color:#0e1621!important;font-size:19px!important}
-#send{background:var(--bar);border:0;border-top:1px solid var(--bg);color:var(--acc);font:inherit;font-weight:600;padding:15px;width:100%}
-#toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#000c;color:#fff;padding:7px 14px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:90%}
+header{padding:24px 18px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(239,229,207,.14)}
+header b{font-size:27px;font-weight:400;letter-spacing:.3px}
+header small{display:block;color:#a8b8a3;font-size:12px;margin-top:2px}
+header button{background:none;border:1px solid rgba(239,229,207,.35);color:var(--bei);border-radius:14px;padding:6px 13px;font:inherit;font-size:13px}
+#feed{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 8px}
+.empty{color:#a8b8a3;text-align:center;padding:70px 24px;font-size:17px;line-height:1.6}
+.msg{display:flex;align-items:center;gap:12px;background:var(--bei);margin:0 0 10px;padding:11px 12px;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.msg.on{background:var(--bei2);box-shadow:0 0 0 2px #c8b78a,0 4px 14px rgba(0,0,0,.3)}
+.ico{width:46px;height:46px;border-radius:23px;background:var(--g2);color:var(--bei);border:0;font-size:16px;flex:none}
+.t{flex:1;min-width:0}
+.t b{display:block;color:var(--ink);font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t small{color:var(--mute);font-size:12px}
+.x{background:none;border:0;color:#80846f;font-size:15px;padding:8px}
+#pl{display:none;background:var(--bei2);color:var(--ink);padding:14px 20px 6px;border-radius:22px 22px 0 0;box-shadow:0 -10px 28px rgba(0,0,0,.45)}
+#np{font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.seek{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12px}
+.seek input{flex:1;width:100%;margin:10px 0;-webkit-appearance:none;height:4px;background:var(--line);border-radius:2px}
+.seek input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:9px;background:var(--g2)}
+.ctl{display:flex;justify-content:center;gap:40px;align-items:center}
+.ctl button{background:none;border:0;color:var(--g2);font-size:25px}
+#pp{width:54px;height:54px;border-radius:27px;background:var(--g2)!important;color:var(--bei)!important;font-size:20px!important;box-shadow:0 6px 14px rgba(11,36,28,.4)}
+#send{background:var(--bei);border:0;color:var(--g1);font:inherit;font-weight:700;letter-spacing:.3px;padding:15px;margin:10px 14px 14px;width:calc(100% - 28px);border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--bei);color:var(--g1);font-weight:600;padding:8px 16px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:90%}
 #toast.show{opacity:1}
 </style>
 </head>
@@ -61,9 +64,9 @@ header button{background:none;border:0;color:var(--acc);font:inherit}
   <div id="pl">
     <div id="np"></div>
     <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="dur">0:00</span></div>
-    <div class="ctl"><button id="prev">&#9198;</button><button id="pp">&#9654;</button><button id="next">&#9197;</button></div>
+    <div class="ctl"><button id="prev">&#9198;&#xFE0E;</button><button id="pp">&#9654;&#xFE0E;</button><button id="next">&#9197;&#xFE0E;</button></div>
   </div>
-  <button id="send">&#128206; Send songs to your cloud</button>
+  <button id="send">&#65291; Add songs to your cloud</button>
   <input type="file" id="fi" accept="audio/*,.mp3,.m4a,.aac,.wav" multiple style="display:none">
 </div>
 <div id="toast"></div>
@@ -162,7 +165,7 @@ $('fi').onchange=async function(){
       await idb('readwrite',function(s){return s.put(new Blob([fs[i]],{type:mime(fs[i].name)}),n)});have[n]=1;
     }catch(e){toast('Upload failed: '+fs[i].name)}
   }
-  inp.value='';$('send').innerHTML='&#128206; Send songs to your cloud';await sync();
+  inp.value='';$('send').innerHTML='&#65291; Add songs to your cloud';await sync();
 };
 async function del(n){
   try{
@@ -180,7 +183,7 @@ function draw(){
   $('sub').textContent=files.length+' songs \u00b7 '+saved+' on this phone';
   feed.innerHTML=files.length?files.map(function(f){
     var on=f.n===cur, playing=on&&!au.paused;
-    return '<div class="msg'+(on?' on':'')+'" data-n="'+esc(f.n)+'"><button class="ico">'+(busy[f.n]?'&hellip;':have[f.n]?(playing?'&#10074;&#10074;':'&#9654;'):'&#8595;')+'</button>'+
+    return '<div class="msg'+(on?' on':'')+'" data-n="'+esc(f.n)+'"><button class="ico">'+(busy[f.n]?'&hellip;':have[f.n]?(playing?'&#10074;&#10074;':'&#9654;&#xFE0E;'):'&#8595;')+'</button>'+
       '<div class="t"><b>'+esc(title(f.n))+'</b><small>'+mb(f.s)+(have[f.n]?' \u00b7 saved':' \u00b7 in cloud')+' \u00b7 '+clock(f.t)+'</small></div><button class="x">&#10005;</button></div>';
   }).join(''):'<div class="empty">Nothing here yet.<br>Tap the bar below to send songs from this device.</div>';
   feed.scrollTop=st;
@@ -198,22 +201,46 @@ document.addEventListener('click',function(){
   au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
   var p=au.play();if(p&&p.catch)p.catch(function(){});
 },true);
-async function play(n){
-  if(!have[n]&&!(await get(n)))return;
-  queue=files.filter(function(f){return have[f.n]}).map(function(f){return f.n});qi=queue.indexOf(n);
-  var b=mem[n]||await idb('readonly',function(s){return s.get(n)}); mem={};
-  if(!b){delete have[n];draw();return toast('File missing. Tap to download again')}
+var nextC=null; /* next song kept ready in memory so it can start while the phone is locked */
+function launch(n,b){
   if(curUrl)URL.revokeObjectURL(curUrl);
   curUrl=URL.createObjectURL(b);au.src=curUrl;
-  try{await au.play()}catch(e){}
-  $('np').textContent=title(n);$('pl').style.display='block';draw();
+  var p=au.play();if(p&&p.catch)p.catch(function(){});
+  queue=files.filter(function(f){return have[f.n]}).map(function(f){return f.n});qi=queue.indexOf(n);
+  $('np').textContent=title(n);$('pl').style.display='block';
+  if(window.MediaMetadata&&navigator.mediaSession){navigator.mediaSession.metadata=new MediaMetadata({title:title(n),artist:'Saved Music'})}
+  draw();prefetch();
 }
-function step(d){if(queue.length)play(queue[(qi+d+queue.length)%queue.length])}
+async function prefetch(){
+  if(queue.length<2){nextC=null;return}
+  var n=queue[(qi+1)%queue.length];
+  if(nextC&&nextC.n===n)return;
+  var b=await idb('readonly',function(s){return s.get(n)});
+  nextC=b?{n:n,b:b}:null;
+}
+async function play(n){
+  if(!have[n]&&!(await get(n)))return;
+  var b=mem[n]||await idb('readonly',function(s){return s.get(n)}); mem={};
+  if(!b){delete have[n];draw();return toast('File missing. Tap to download again')}
+  launch(n,b);
+}
+function step(d){
+  if(!queue.length)return;
+  var n=queue[(qi+d+queue.length)%queue.length];
+  if(d===1&&nextC&&nextC.n===n)return launch(n,nextC.b);
+  play(n);
+}
+if(navigator.mediaSession){try{
+  navigator.mediaSession.setActionHandler('nexttrack',function(){step(1)});
+  navigator.mediaSession.setActionHandler('previoustrack',function(){step(-1)});
+  navigator.mediaSession.setActionHandler('play',function(){au.play()});
+  navigator.mediaSession.setActionHandler('pause',function(){au.pause()});
+}catch(e){}}
 $('next').onclick=function(){step(1)};
 $('prev').onclick=function(){if(au.currentTime>3)au.currentTime=0;else step(-1)};
 $('pp').onclick=function(){if(au.src)au.paused?au.play():au.pause()};
 au.onplay=function(){$('pp').innerHTML='&#10074;&#10074;';draw()};
-au.onpause=function(){$('pp').innerHTML='&#9654;';draw()};
+au.onpause=function(){$('pp').innerHTML='&#9654;&#xFE0E;';draw()};
 au.onended=function(){step(1)};
 au.onerror=function(){if(unlocked&&queue.length)toast("Can't play (error "+(au.error?au.error.code:0)+")")};
 au.ontimeupdate=function(){
