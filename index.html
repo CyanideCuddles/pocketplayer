@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saved Music</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#0e1621;--bar:#17212b;--bub:#2b5278;--acc:#6ab3f3;--btn:#5288c1;--mute:#7d8e98;--txt:#f5f5f5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--txt);font:15px/1.35 -apple-system,"Helvetica Neue",Arial,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+#auth{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px}
+#auth h1{font-size:26px;margin:0 0 6px;text-align:center}
+#auth p{color:var(--mute);text-align:center;margin:0 0 24px}
+input[type=email],input[type=password]{width:100%;background:var(--bar);border:1px solid #243447;color:var(--txt);border-radius:10px;padding:13px;font:inherit;margin-bottom:10px}
+.b{width:100%;background:var(--btn);color:#fff;border:0;border-radius:10px;padding:13px;font:inherit;font-weight:600;margin-top:4px}
+.b.g{background:none;color:var(--acc)}
+#err{color:#ff8a8a;text-align:center;min-height:20px;margin-top:10px}
+#app{display:none;flex:1;flex-direction:column;min-height:0}
+header{background:var(--bar);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;padding-top:20px}
+header b{font-size:17px}
+header small{display:block;color:var(--mute);font-size:12px}
+header button{background:none;border:0;color:var(--acc);font:inherit}
+#feed{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px 6px}
+.empty{color:var(--mute);text-align:center;padding:60px 24px}
+.msg{display:flex;align-items:center;gap:10px;background:var(--bub);margin:0 0 8px auto;width:max-content;max-width:92%;padding:8px 10px;border-radius:14px 14px 4px 14px}
+.msg.on .t b{color:var(--acc)}
+.ico{width:44px;height:44px;border-radius:22px;background:var(--acc);color:#0e1621;border:0;font-size:17px;flex:none}
+.t{min-width:0}
+.t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.t small{color:#9fb7cf;font-size:12px}
+.x{background:none;border:0;color:#9fb7cf;font-size:16px;padding:6px}
+#pl{display:none;background:var(--bar);padding:8px 14px 4px;border-top:1px solid var(--bg)}
+#np{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seek{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:12px}
+.seek input{flex:1;width:100%;margin:8px 0;-webkit-appearance:none;height:4px;background:#2b3a4a;border-radius:2px}
+.seek input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:8px;background:var(--acc)}
+.ctl{display:flex;justify-content:center;gap:34px;align-items:center}
+.ctl button{background:none;border:0;color:var(--txt);font-size:24px}
+#pp{width:46px;height:46px;border-radius:23px;background:var(--acc);color:#0e1621!important;font-size:19px!important}
+#send{background:var(--bar);border:0;border-top:1px solid var(--bg);color:var(--acc);font:inherit;font-weight:600;padding:15px;width:100%}
+#toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#000c;color:#fff;padding:7px 14px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:90%}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="auth">
+  <h1>Saved Music</h1>
+  <p>Log in to see your songs on any device</p>
+  <input id="em" type="email" placeholder="Email" autocapitalize="off" autocorrect="off">
+  <input id="pw" type="password" placeholder="Password (6+ characters)">
+  <button class="b" id="li">Log in</button>
+  <button class="b g" id="su">Create account</button>
+  <div id="err"></div>
+</div>
+
+<div id="app">
+  <header><div><b>Saved Music</b><small id="sub"></small></div><button id="out">Log out</button></header>
+  <div id="feed"></div>
+  <div id="pl">
+    <div id="np"></div>
+    <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="dur">0:00</span></div>
+    <div class="ctl"><button id="prev">&#9198;</button><button id="pp">&#9654;</button><button id="next">&#9197;</button></div>
+  </div>
+  <button id="send">&#128206; Send songs to your cloud</button>
+  <input type="file" id="fi" accept="audio/*,.mp3,.m4a,.aac,.wav" multiple style="display:none">
+</div>
+<div id="toast"></div>
+<audio id="au" preload="auto"></audio>
+
+<script>
+(function(){
+/* ====== PASTE YOUR SUPABASE DETAILS HERE ====== */
+var U='https://hjpqscdgtwxcjlzgtcgt.supabase.co';
+var K='sb_publishable_vdlfz1GIxO_Sy0gkFEQ4MA_jy3CNubV';
+/* ============================================== */
+var BK='music';
+var $=function(i){return document.getElementById(i)}, au=$('au');
+var S=null, files=[], have={}, db=null, mem={}, queue=[], qi=-1, busy={}, seeking=false, unlocked=false, curUrl=null;
+try{S=JSON.parse(localStorage.getItem('sm_s'));files=JSON.parse(localStorage.getItem('sm_f'))||[]}catch(e){}
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(m){var t=$('toast');t.textContent=m;t.className='show';clearTimeout(toast.h);toast.h=setTimeout(function(){t.className=''},2200)}
+function title(n){return n.replace(/^\d+_/,'').replace(/\.[^.]+$/,'').replace(/_/g,' ')}
+function mime(n){return /\.(m4a|aac|mp4)$/i.test(n)?'audio/mp4':/\.wav$/i.test(n)?'audio/wav':'audio/mpeg'}
+function mb(b){return b?(b/1048576).toFixed(1)+' MB':''}
+function clock(t){if(!t)return'';var d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}
+function fmt(t){if(!isFinite(t))return'0:00';var m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+(s<10?'0':'')+s}
+
+/* ---- offline storage (IndexedDB) ---- */
+function openDB(){return new Promise(function(ok){try{var r=indexedDB.open('savedmusic',1);r.onupgradeneeded=function(){r.result.createObjectStore('b')};r.onsuccess=function(){db=r.result;ok()};r.onerror=function(){ok()}}catch(e){ok()}})}
+function idb(mode,f){return new Promise(function(ok){if(!db)return ok(null);try{var r=f(db.transaction('b',mode).objectStore('b'));r.onsuccess=function(){ok(r.result)};r.onerror=function(){ok(null)}}catch(e){ok(null)}})}
+
+/* ---- accounts ---- */
+function setS(j){S={t:j.access_token,r:j.refresh_token,u:j.user?j.user.id:S.u,e:Date.now()+j.expires_in*1000-60000};localStorage.setItem('sm_s',JSON.stringify(S))}
+async function tok(){
+  if(S.e<Date.now()){
+    var r=await fetch(U+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:S.r})});
+    var j=await r.json(); if(!j.access_token)throw new Error('auth'); setS(j);
+  }
+  return S.t;
+}
+async function hd(x){var h={apikey:K,Authorization:'Bearer '+await tok()};for(var k in x)h[k]=x[k];return h}
+async function login(signup){
+  $('err').textContent='';
+  if(U.indexOf('PASTE')===0)return $('err').textContent='Add your Supabase URL and key at the top of index.html';
+  try{
+    var r=await fetch(U+(signup?'/auth/v1/signup':'/auth/v1/token?grant_type=password'),{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value})});
+    var j=await r.json();
+    if(j.access_token){setS(j);return start()}
+    $('err').textContent=r.ok?'Account created. Confirm it from the email we sent, then log in.':(j.msg||j.error_description||j.message||'Something went wrong');
+  }catch(e){$('err').textContent='No internet connection'}
+}
+$('li').onclick=function(){login(false)};
+$('su').onclick=function(){login(true)};
+$('out').onclick=function(){
+  if(!confirm('Log out? Songs saved on this phone will be removed (they stay in your cloud).'))return;
+  localStorage.removeItem('sm_s');localStorage.removeItem('sm_f');
+  try{indexedDB.deleteDatabase('savedmusic')}catch(e){}
+  location.reload();
+};
+
+/* ---- cloud list / download / upload / delete ---- */
+function save(){localStorage.setItem('sm_f',JSON.stringify(files))}
+async function sync(){
+  try{
+    var r=await fetch(U+'/storage/v1/object/list/'+BK,{method:'POST',headers:await hd({'Content-Type':'application/json'}),body:JSON.stringify({prefix:S.u,limit:1000,sortBy:{column:'created_at',order:'asc'}})});
+    var j=await r.json(); if(!Array.isArray(j))throw 0;
+    files=j.filter(function(x){return x.id}).map(function(x){return{n:x.name,s:x.metadata&&x.metadata.size,t:x.created_at}});
+    save();
+  }catch(e){toast('Offline: showing your saved list')}
+  draw();
+}
+async function get(n){
+  busy[n]=1;draw();
+  try{
+    var r=await fetch(U+'/storage/v1/object/authenticated/'+BK+'/'+S.u+'/'+encodeURIComponent(n),{headers:await hd()});
+    if(!r.ok)throw 0;
+    var b=new Blob([await r.blob()],{type:mime(n)});
+    mem[n]=b;await idb('readwrite',function(s){return s.put(b,n)});have[n]=1;
+  }catch(e){toast('Download failed. Check your internet')}
+  delete busy[n];draw();return have[n];
+}
+function up(f,prog){
+  return new Promise(function(ok,no){
+    var n=Date.now()+'_'+f.name.replace(/[^\w.\-]+/g,'_'), x=new XMLHttpRequest();
+    hd().then(function(h){
+      x.open('POST',U+'/storage/v1/object/'+BK+'/'+S.u+'/'+n);
+      x.setRequestHeader('Authorization',h.Authorization);x.setRequestHeader('apikey',K);x.setRequestHeader('Content-Type',mime(f.name));
+      x.upload.onprogress=function(e){if(e.lengthComputable)prog(Math.round(e.loaded/e.total*100))};
+      x.onload=function(){x.status<300?ok(n):no(x.responseText)};x.onerror=no;x.send(f);
+    },no);
+  });
+}
+$('send').onclick=function(){$('fi').click()};
+$('fi').onchange=async function(){
+  var fs=Array.prototype.slice.call(this.files), inp=this;
+  for(var i=0;i<fs.length;i++){
+    try{
+      var n=await up(fs[i],function(p){$('send').textContent='Sending '+(i+1)+' of '+fs.length+' \u00b7 '+p+'%'});
+      await idb('readwrite',function(s){return s.put(new Blob([fs[i]],{type:mime(fs[i].name)}),n)});have[n]=1;
+    }catch(e){toast('Upload failed: '+fs[i].name)}
+  }
+  inp.value='';$('send').innerHTML='&#128206; Send songs to your cloud';await sync();
+};
+async function del(n){
+  try{
+    var r=await fetch(U+'/storage/v1/object/'+BK,{method:'DELETE',headers:await hd({'Content-Type':'application/json'}),body:JSON.stringify({prefixes:[S.u+'/'+n]})});
+    if(!r.ok)throw 0;
+  }catch(e){return toast('Delete failed')}
+  await idb('readwrite',function(s){return s.delete(n)});delete have[n];
+  files=files.filter(function(f){return f.n!==n});save();draw();
+}
+
+/* ---- feed ---- */
+function draw(){
+  var feed=$('feed'), st=feed.scrollTop, cur=queue[qi];
+  var saved=files.filter(function(f){return have[f.n]}).length;
+  $('sub').textContent=files.length+' songs \u00b7 '+saved+' on this phone';
+  feed.innerHTML=files.length?files.map(function(f){
+    var on=f.n===cur, playing=on&&!au.paused;
+    return '<div class="msg'+(on?' on':'')+'" data-n="'+esc(f.n)+'"><button class="ico">'+(busy[f.n]?'&hellip;':have[f.n]?(playing?'&#10074;&#10074;':'&#9654;'):'&#8595;')+'</button>'+
+      '<div class="t"><b>'+esc(title(f.n))+'</b><small>'+mb(f.s)+(have[f.n]?' \u00b7 saved':' \u00b7 in cloud')+' \u00b7 '+clock(f.t)+'</small></div><button class="x">&#10005;</button></div>';
+  }).join(''):'<div class="empty">Nothing here yet.<br>Tap the bar below to send songs from this device.</div>';
+  feed.scrollTop=st;
+}
+$('feed').onclick=function(e){
+  var m=e.target.closest('.msg'); if(!m)return; var n=m.getAttribute('data-n');
+  if(e.target.className==='x'){if(confirm('Delete "'+title(n)+'" from the cloud and all your devices?'))del(n);return}
+  if(n===queue[qi]&&au.src){au.paused?au.play():au.pause();return}
+  play(n);
+};
+
+/* ---- playback ---- */
+document.addEventListener('click',function(){
+  if(unlocked)return;unlocked=true;   /* lets songs start/advance later without a tap */
+  au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  var p=au.play();if(p&&p.catch)p.catch(function(){});
+},true);
+async function play(n){
+  if(!have[n]&&!(await get(n)))return;
+  queue=files.filter(function(f){return have[f.n]}).map(function(f){return f.n});qi=queue.indexOf(n);
+  var b=mem[n]||await idb('readonly',function(s){return s.get(n)}); mem={};
+  if(!b){delete have[n];draw();return toast('File missing. Tap to download again')}
+  if(curUrl)URL.revokeObjectURL(curUrl);
+  curUrl=URL.createObjectURL(b);au.src=curUrl;
+  try{await au.play()}catch(e){}
+  $('np').textContent=title(n);$('pl').style.display='block';draw();
+}
+function step(d){if(queue.length)play(queue[(qi+d+queue.length)%queue.length])}
+$('next').onclick=function(){step(1)};
+$('prev').onclick=function(){if(au.currentTime>3)au.currentTime=0;else step(-1)};
+$('pp').onclick=function(){if(au.src)au.paused?au.play():au.pause()};
+au.onplay=function(){$('pp').innerHTML='&#10074;&#10074;';draw()};
+au.onpause=function(){$('pp').innerHTML='&#9654;';draw()};
+au.onended=function(){step(1)};
+au.onerror=function(){if(unlocked&&queue.length)toast("Can't play (error "+(au.error?au.error.code:0)+")")};
+au.ontimeupdate=function(){
+  if(seeking)return;
+  $('cur').textContent=fmt(au.currentTime);$('dur').textContent=fmt(au.duration);
+  $('seek').value=au.duration?Math.round(au.currentTime/au.duration*1000):0;
+};
+$('seek').oninput=function(){seeking=true;$('cur').textContent=fmt(au.duration*this.value/1000)};
+$('seek').onchange=function(){if(au.duration)au.currentTime=au.duration*this.value/1000;seeking=false};
+
+/* ---- start ---- */
+async function start(){
+  $('auth').style.display='none';$('app').style.display='flex';
+  await openDB();
+  var ks=await idb('readonly',function(s){return s.getAllKeys()})||[];
+  ks.forEach(function(k){have[k]=1});
+  draw();await sync();
+}
+if(S&&S.u)start();
+})();
+</script>
+</body>
+</html>
